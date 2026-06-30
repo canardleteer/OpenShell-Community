@@ -1,0 +1,176 @@
+# SPDX-FileCopyrightText: Copyright (c) 2026 canardleteer
+# SPDX-License-Identifier: Apache-2.0
+
+version: 1
+
+# --- Sandbox setup configuration (queried once at startup) ---
+
+filesystem_policy:
+  include_workdir: true
+  read_only:
+    - /usr
+    - /lib
+    - /proc
+    - /dev/urandom
+    - /app
+    - /etc
+    - /var/log
+  read_write:
+    - /sandbox
+    - /tmp
+    - /dev/null
+
+landlock:
+  compatibility: best_effort
+
+process:
+  run_as_user: sandbox
+  run_as_group: sandbox
+
+# --- Network policies (queried per-CONNECT request) ---
+#
+# Extends the goose sandbox policy with Rust toolchain downloads (rustup,
+# crates.io). See sandboxes/goose/policy.yaml for goose and shared dev rules.
+
+network_policies:
+  goose:
+    name: goose
+    endpoints:
+      - { host: api.anthropic.com, port: 443 }
+      - { host: api.openai.com, port: 443 }
+      - { host: api.deepseek.com, port: 443 }
+      - { host: generativelanguage.googleapis.com, port: 443 }
+      - { host: api.mistral.ai, port: 443 }
+      - { host: api.groq.com, port: 443 }
+      - { host: api.cerebras.ai, port: 443 }
+      - { host: api.x.ai, port: 443 }
+      - { host: openrouter.ai, port: 443 }
+      - { host: ai-gateway.vercel.sh, port: 443 }
+      - { host: router.huggingface.co, port: 443 }
+      - { host: api.fireworks.ai, port: 443 }
+      - { host: api.together.ai, port: 443 }
+      - { host: api.kimi.com, port: 443 }
+      - { host: api.moonshot.ai, port: 443 }
+      - { host: api.moonshot.cn, port: 443 }
+      - { host: api.minimax.io, port: 443 }
+      - { host: api.minimaxi.com, port: 443 }
+      - { host: api.xiaomimimo.com, port: 443 }
+      - { host: token-plan-cn.xiaomimimo.com, port: 443 }
+      - { host: token-plan-ams.xiaomimimo.com, port: 443 }
+      - { host: token-plan-sgp.xiaomimimo.com, port: 443 }
+      - { host: api.z.ai, port: 443 }
+      - { host: integrate.api.nvidia.com, port: 443 }
+      - { host: api.perplexity.ai, port: 443 }
+      - { host: api.novita.ai, port: 443 }
+      - { host: api.empiriolabs.ai, port: 443 }
+      - { host: cloud.near.ai, port: 443 }
+      - { host: api.routstr.com, port: 443 }
+      - { host: api.venice.ai, port: 443 }
+      - { host: api.scaleway.ai, port: 443 }
+      - { host: api.ovhcloud.com, port: 443 }
+      - { host: router.tetrate.ai, port: 443 }
+      - { host: bedrock-runtime.us-east-1.amazonaws.com, port: 443 }
+      - { host: bedrock-runtime.eu-central-1.amazonaws.com, port: 443 }
+      - { host: api.cloudflare.com, port: 443 }
+      - { host: gateway.ai.cloudflare.com, port: 443 }
+      - { host: "*-aiplatform.googleapis.com", port: 443 }
+      - { host: accounts.google.com, port: 443 }
+      - { host: oauth2.googleapis.com, port: 443 }
+      - { host: www.googleapis.com, port: 443 }
+      - { host: iamcredentials.googleapis.com, port: 443 }
+      - { host: ollama.com, port: 443 }
+      - { host: us.i.posthog.com, port: 443 }
+    binaries:
+      - { path: /usr/local/bin/goose }
+      - { path: /usr/bin/goose }
+
+  goose_mcp:
+    name: goose-mcp
+    endpoints:
+      - host: excalidraw-mcp-app.vercel.app
+        port: 443
+        path: /mcp
+        protocol: mcp
+        tls: terminate
+        enforcement: enforce
+        mcp:
+          allow_all_known_mcp_methods: true
+    binaries:
+      - { path: /usr/local/bin/goose }
+      - { path: /usr/bin/goose }
+
+  rust:
+    name: rust
+    endpoints:
+      - { host: static.rust-lang.org, port: 443 }
+      - { host: forge.rust-lang.org, port: 443 }
+      - { host: index.crates.io, port: 443 }
+      - { host: crates.io, port: 443 }
+      - { host: static.crates.io, port: 443 }
+      - { host: github.com, port: 443 }
+      - { host: codeload.github.com, port: 443 }
+      - { host: api.github.com, port: 443 }
+      - { host: objects.githubusercontent.com, port: 443 }
+    binaries:
+      - { path: /usr/local/cargo/bin/rustup }
+      - { path: /usr/local/cargo/bin/cargo }
+      - { path: /usr/local/cargo/bin/rustc }
+      - { path: "/usr/local/rustup/toolchains/**" }
+      - { path: /usr/bin/git }
+
+  github_ssh_over_https:
+    name: github-ssh-over-https
+    endpoints:
+      - host: github.com
+        port: 443
+        protocol: rest
+        tls: terminate
+        enforcement: enforce
+        rules:
+          - allow:
+              method: GET
+              path: "/**/info/refs*"
+          - allow:
+              method: POST
+              path: "/**/git-upload-pack"
+    binaries:
+      - { path: /usr/bin/git }
+
+  github_rest_api:
+    name: github-rest-api
+    endpoints:
+      - host: api.github.com
+        port: 443
+        protocol: rest
+        tls: terminate
+        enforcement: enforce
+        access: read-only
+    binaries:
+      - { path: /usr/bin/gh }
+
+  npm:
+    name: npm
+    endpoints:
+      - { host: registry.npmjs.org, port: 443 }
+    binaries:
+      - { path: /usr/bin/node }
+      - { path: /usr/local/bin/npm }
+
+  pypi:
+    name: pypi
+    endpoints:
+      - { host: pypi.org, port: 443 }
+      - { host: files.pythonhosted.org, port: 443 }
+      - { host: github.com, port: 443 }
+      - { host: objects.githubusercontent.com, port: 443 }
+      - { host: api.github.com, port: 443 }
+      - { host: downloads.python.org, port: 443 }
+    binaries:
+      - { path: /sandbox/.venv/bin/python }
+      - { path: /sandbox/.venv/bin/python3 }
+      - { path: /sandbox/.venv/bin/pip }
+      - { path: /app/.venv/bin/python }
+      - { path: /app/.venv/bin/python3 }
+      - { path: /app/.venv/bin/pip }
+      - { path: /usr/local/bin/uv }
+      - { path: "/sandbox/.uv/python/**" }

@@ -1,0 +1,13 @@
+This sandbox adds a pre-installed Rust toolchain for agent-driven development.
+
+Cargo and rustc are available and fully functional. Use cargo to create projects, fetch crates from crates.io, run tests, and build release binaries. The writable Cargo home is /sandbox/.cargo; keep project artifacts in the working tree or under /sandbox.
+
+rustup is also available. You can use it to:
+
+- Install additional Rust toolchains (for example `rustup install nightly`)
+- Switch between versions (`rustup default stable`)
+- Add targets (`rustup target add wasm32-unknown-unknown`)
+- Manage component tools like clippy and rustfmt
+- Override toolchains at the project level with `rust-toolchain.toml` or `rustup override set`
+
+Native build dependencies for common crates are pre-installed: build-essential (from the base sandbox), pkg-config, and libssl-dev. Prefer crate `vendored` features when possible before installing additional apt packages.

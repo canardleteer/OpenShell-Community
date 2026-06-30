@@ -25,6 +25,7 @@ This repo is the community ecosystem around OpenShell -- a hub for contributed s
 | `sandboxes/droid/`      | Android automation and mobile testing workflows              |
 | `sandboxes/gemini/`     | Gemini CLI workflows                                         |
 | `sandboxes/goose/`      | [Goose](https://github.com/aaif-goose/goose) AI agent CLI pre-installed |
+| `sandboxes/goose-rust/` | Goose with Rust toolchain for agent-driven development       |
 | `sandboxes/nvidia-gpu/` | GPU-enabled VM sandbox image with NVIDIA userspace tooling   |
 | `sandboxes/ollama/`     | Ollama for local and cloud LLMs with Claude Code, Codex, OpenCode pre-installed |
 | `sandboxes/pi/`         | [Pi](https://pi.dev) pre-installed                           |
